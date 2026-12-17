@@ -165,10 +165,11 @@ function snapTick(b){
 function snapFire(t){if(view!=='song')return;snLast=t;if(snPend!=null){snPend=null;snapAct(true)}else snPend=t}
 function snapAct(dbl){
   if(view!=='song'||!cur||!cur.ev.length)return;snBlock=ctx.currentTime+.45;
-  if(dbl){halt();st.T=0;curIdx=-2;lastT=null;startPlay(true);updPlayBtn();toast('⏮ Von vorne');return}
+  if(dbl){restartSong();toast('↻ Von vorne');return}
   const was=st.playing;togglePlay();toast(was?'⏸ Pause':'▶ Start');
 }
 function toast(txt){const o=$('#backNote');if(!o)return;o.textContent=txt;o.classList.remove('show');void o.offsetWidth;o.classList.add('show')}
+function restartSong(){if(!cur||!cur.ev.length)return;halt();st.T=0;curIdx=-2;lastT=null;startPlay(true);updPlayBtn()}
 const lvBar=l=>`<span class="lv" role="img" aria-label="Stufe ${l} von 4">${[1,2,3,4].map(k=>`<i class="${k<=l?'f':''}"></i>`).join('')}</span>`;
 
 /* ---------- Notenbild ---------- */
@@ -826,7 +827,7 @@ function openInfo(id){const s=getSong(id);if(!s)return;let p=null;try{p=prep(s,v
   const nn=p?p.ev.filter(e=>!e.rest).length:0,R=(ic,v)=>`<div class="ir"><span class="ii">${ic}</span><b>${v}</b></div>`;
   $('#prT').textContent=s.title;$('#prBody').innerHTML=`<div class="inf2">`+(s.src?R('✎',esc(s.src)):'')+(s.ad?R('📅',fmtD(s.ad)):'')+R('👥',`${s.nv} ${s.nv===1?'Stimme':'Stimmen'}`)+R(QN,Math.round(s.bpm*BF))+R('𝄞',s.ts+(+s.pick?' · Auftakt':''))+(p?R('▥',`${p.wmax} Takte`):'')+(nn?R('♪',`${nn} Noten`):'')+R('▮',LVN[s.lvl]||'')+`</div>`;openModal('pr')}
 $('#cards').onclick=e=>{const nf=e.target.closest('[data-info]');if(nf){openInfo(nf.dataset.info);return}const fv=e.target.closest('[data-fav]');if(fv){togFav(fv.dataset.fav);return}const pg=e.target.closest('[data-prog]');if(pg){openProg(pg.dataset.prog);return}const b=e.target.closest('.card');if(!b)return;if(b.id==='newBtn'){openWiz(null,'new');return}openSong(b.dataset.id)};
-$('#playBtn').onclick=togglePlay;
+$('#playBtn').onclick=togglePlay;$('#rstBtn').onclick=restartSong;
 $('#rewBtn').onclick=()=>{halt();st.full=false;st.T=0;updPlayBtn();drawPos(true)};
 $('#tempo').oninput=()=>{$('#pct').textContent=$('#tempo').value+' %';paintR($('#tempo'))};
 const stepTempo=d=>{const t=$('#tempo');t.value=clamp(+t.value+d,40,150);paintR(t);t.onchange()};
