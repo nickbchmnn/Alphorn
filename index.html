@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alphorn üben</title>
+<meta name="description" content="Alphorn üben: Lieder eintragen, abspielen und mit dem Stimmgerät üben.">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Alphorn">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: ruhig und präzise – ein Schweizer Übungsheft im Kleid einer iPhone-App.
+IDEA: Apple-Liquid-Glass: Karten auf hellem Grau, Glasleisten, weiche runde Knöpfe.
+PICTURE: Liederkarten; im Lied das Notenband auf weisser Karte, darunter der grosse runde Play-Knopf mittig.
+COLOUR and TYPE: Grautöne von Weiss bis Schwarz, Edelweiss-Gelb nur für die aktuelle Note; Bewertung Dunkelgrün bis Rot. Helvetica Neue, fett.
+LAYOUT: Liste → Lied → Noten eintragen; grosse Ziele, Wiedergabe mittig.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--mut:light-dark(#86868b,#98989f);--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.26));--fill2:light-dark(rgba(120,120,128,.22),rgba(120,120,128,.4));--sep:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.6));--glass:light-dark(rgba(255,255,255,.72),rgba(28,28,30,.72));--thumb:light-dark(#fff,#636366);--acc:light-dark(#e0b52f,#efca4c);--err:light-dark(#d70015,#ff6961);--warn:light-dark(#9a6700,#ffd60a);--sh:0 1px 2px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.07);--sh2:0 2px 4px rgba(0,0,0,.06),0 18px 40px rgba(0,0,0,.12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;letter-spacing:-.005em;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+button,input,select,textarea{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{font-weight:700}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px);padding-top:max(10px,env(safe-area-inset-top));background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:.5px solid var(--sep)}
+.home{display:flex;align-items:center;gap:10px;background:none;border:0;padding:2px 0;cursor:pointer;text-align:start}
+.logo{width:38px;height:38px;flex:none}
+.brand{font-size:20px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.brand small{display:block;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:0;margin-top:4px}
+main{max-width:1180px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
+.band{padding:clamp(18px,3vw,32px) max(4vw,16px)}
+h1{font-size:clamp(30px,4.4vw,42px);font-weight:700;line-height:1.05;margin:0;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:22px;font-weight:700;line-height:1.15;margin:0;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:15px;margin:8px 0 0;max-width:62ch}
+input[type=text],input[type=number],select,textarea{border:0;border-radius:12px;background:var(--fill);font-size:16px;color:var(--ink);font-weight:600}
+input[type=text],input[type=number],select{height:46px;padding:0 14px}
+textarea{width:100%;min-height:110px;padding:12px 14px;line-height:1.6;resize:vertical}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--fill);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:transform .15s,background .15s}
+.btn:hover{background:var(--fill2)}.btn:active{transform:scale(.96)}
+.btn.pri{background:var(--ink);color:var(--card)}.btn.pri:hover{opacity:.88}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn[disabled]{opacity:.35;cursor:default}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 16px 0 10px;border:0;border-radius:999px;background:var(--fill);cursor:pointer;font-size:15px}
+.back:hover{background:var(--fill2)}.back svg{width:18px;height:18px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lnk{background:none;border:0;padding:10px 0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:14px;min-height:44px;font-weight:600}
+.lv{display:inline-flex;gap:3px;vertical-align:middle}.lv i{display:block;width:14px;height:7px;border-radius:4px;background:var(--fill2)}.lv i.f{background:currentColor}
+/* Segment-Steuerung */
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:999px;background:var(--fill)}
+.seg button{min-height:36px;padding:0 16px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-size:14px;transition:background .2s,box-shadow .2s}
+.seg button[aria-pressed=true]{background:var(--thumb);box-shadow:0 1px 3px rgba(0,0,0,.12),0 3px 10px rgba(0,0,0,.08)}
+.seg button:disabled{color:var(--mut);cursor:default}
+/* iOS-Schieberegler */
+input.ios{-webkit-appearance:none;appearance:none;height:28px;background:transparent;width:100%;cursor:pointer;--p:50%}
+input.ios::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ink) var(--p),var(--fill2) var(--p))}
+input.ios::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ink) var(--p),var(--fill2) var(--p))}
+input.ios::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;margin-top:-11px;box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.18),0 3px 1px rgba(0,0,0,.06)}
+input.ios::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+/* Liederauswahl */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-top:22px}
+.card{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;text-align:start;padding:20px 20px 18px;border:0;border-radius:26px;background:var(--card);box-shadow:var(--sh);min-height:176px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--sh2)}.card:active{transform:scale(.98)}
+.card .ct{font-size:24px;line-height:1.1;letter-spacing:-.025em;padding-inline-end:34px}
+.card .cs{color:var(--mut);font-size:15px;font-weight:600}
+.card .cm{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:600;align-self:end;flex-wrap:wrap;color:var(--mut)}
+.card .cm .lv{color:var(--ink)}
+.card .ewm{position:absolute;top:16px;right:16px;width:28px;height:28px}.card .ewm.sh{right:52px}
+.card .okm{position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;background:#34c759;display:grid;place-items:center;box-shadow:0 2px 6px rgba(52,199,89,.35)}.card .okm svg{width:20px;height:20px}
+.card .cd{font-size:13px;font-weight:600;color:var(--mut);align-self:end}
+.ltools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px}
+.search{flex:1 1 260px;max-width:420px;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:999px;background:var(--fill);color:var(--mut)}
+.search svg{width:18px;height:18px;flex:none}.search input{flex:1;border:0;background:transparent;height:100%;padding:0;font-size:16px;font-weight:600;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+.search input::-webkit-search-cancel-button{display:none}.search:focus-within{box-shadow:0 0 0 3px var(--acc)}
+.clr{width:24px;height:24px;border-radius:50%;border:0;background:var(--fill2);font-size:12px;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.sortl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mut)}.sortl select{height:40px;font-size:14px;border-radius:999px;padding:0 12px}
+.nores{color:var(--mut);font-weight:600;margin:24px 0 0}
+@media(max-width:600px){.search{flex-basis:100%;max-width:none}}
+.setb{padding-top:6px}.setb h2{font-size:15px;color:var(--mut);font-weight:700}.setb .group{max-width:520px;padding:0 14px;border-radius:18px;box-shadow:none;margin-top:8px}.setb .grow{padding:7px 0;font-size:14px}.setb select{height:34px;font-size:14px;padding:0 10px}.setb .sub{font-size:13px;margin-top:6px}.setb .lnk{min-height:34px;padding:4px 0;font-size:13px}
+.dyn{fill:var(--ink);font:italic 700 19px "Times New Roman",Georgia,serif}
+.pal .dyb{font:italic 700 18px "Times New Roman",Georgia,serif;min-width:42px;padding:0 10px}
+.card.new{background:transparent;box-shadow:none;outline:2px dashed var(--sep);outline-offset:-2px;grid-template-rows:auto auto;place-content:center;justify-items:center;gap:10px;color:var(--mut)}
+.card.new .plus{width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:30px;line-height:1}
+.group{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:6px 18px;margin-top:14px;max-width:720px}
+.grow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:12px 0;border-bottom:.5px solid var(--sep)}
+.grow:last-child{border-bottom:0}
+.grow>span{font-weight:700}
+.grow .fine{display:flex;align-items:center;gap:12px;flex:1 1 260px}
+.grow .fine b{min-width:72px;text-align:end;font-variant-numeric:tabular-nums}
+/* Liedansicht */
+#vSong .band{max-width:980px;margin:0 auto}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.shead{display:flex;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.src{margin:6px 0 0;color:var(--mut);font-size:15px;font-weight:600}
+.orbw{display:grid;justify-items:center;background:none;border:0;padding:0;cursor:pointer;flex:none;margin-bottom:-8px}
+.orb{width:92px;height:92px;border-radius:50%;will-change:transform}
+.orbL{font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap;min-width:120px;text-align:center;margin-top:-6px}
+.stcard{background:var(--card);border-radius:26px;box-shadow:var(--sh);overflow:hidden;padding:8px 0 12px}
+.staff{position:relative;height:262px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
+.staff:active{cursor:grabbing}
+.staff>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.count{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:110px;font-weight:700;line-height:1;pointer-events:none;text-shadow:0 0 14px var(--card),0 0 4px var(--card)}
+.empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;text-align:center;background:var(--card);cursor:default}
+.empty svg{width:56px;height:56px}.empty p{margin:0;max-width:48ch}
+.status{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--mut);padding:2px 20px 0;font-variant-numeric:tabular-nums}
+.transport{display:flex;justify-content:center;align-items:center;gap:clamp(22px,6vw,40px);margin:26px 0 8px}
+.rb{width:56px;height:56px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .15s;flex:none}
+.rb:hover{background:var(--fill2)}.rb:active{transform:scale(.92)}.rb svg{width:22px;height:22px}
+.rb.sm{width:44px;height:44px;font-size:22px}
+.playb{width:88px;height:88px;border-radius:50%;border:0;background:var(--ink);color:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.12);transition:transform .15s;flex:none}
+.playb:hover{transform:scale(1.03)}.playb:active{transform:scale(.94)}.playb svg{width:36px;height:36px}
+.playb:disabled{opacity:.3;cursor:default;transform:none}
+.tempo{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:12px 14px;margin:22px auto 0;max-width:620px}
+.tmid{flex:1;display:grid;gap:2px}
+.tlab{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--mut);padding:0 2px}
+.tlab b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tgs{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 26px;margin-top:22px}
+.tg{display:grid;justify-items:center;gap:7px;background:none;border:0;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);min-width:76px}
+.tg .ti{width:60px;height:60px;border-radius:50%;background:var(--fill);display:grid;place-items:center;transition:background .2s,color .2s,transform .15s}
+.tg:hover .ti{background:var(--fill2)}.tg:active .ti{transform:scale(.92)}
+.tg[aria-pressed=true] .ti{background:var(--ink);color:var(--card)}
+.tg svg{width:26px;height:26px}
+.tg .st{font-size:11px;color:var(--mut);margin-top:-5px}
+.msg{margin:20px auto 0;max-width:620px;font-size:14px;font-weight:600;color:var(--err);background:var(--card);border-radius:16px;padding:12px 16px;box-shadow:var(--sh)}
+.meta{text-align:center;font-size:13px;font-weight:600;color:var(--mut);margin:22px 0 0}
+/* Notenbild */
+.sl line,.bl,.lg{stroke:var(--ink)}.sl line{stroke-width:1.2}.bl{stroke-width:1.5}.lg{stroke-width:1.5}
+.ink,.ts,.clef,.mc,.br{fill:var(--ink)}.bg{fill:var(--card)}.gs{stop-color:var(--card)}
+.ts{font-weight:700}.mc{font-weight:700}
+.hd{fill:var(--ink);stroke:var(--ink);stroke-width:1}.hd.o{fill:var(--card);stroke-width:2.3}
+.st{stroke:var(--ink);stroke-width:1.8}
+.fl,.rs,.fm{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.rs{stroke-width:3}
+.ac{fill:var(--ink);font:400 24px "Noto Music","Apple Symbols","Segoe UI Symbol",serif;text-anchor:middle}
+.clef{font-family:"Noto Music","Bravura","Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2",serif;font-weight:400}
+.ts{font-size:30px;text-anchor:middle;dominant-baseline:central}
+.mc{font-size:16px}.br{font-size:28px;text-anchor:middle}
+.nm{fill:var(--mut);font-size:13px;font-weight:600;text-anchor:middle}
+.ev.on .hd{fill:var(--acc)}.ev.on .nm{fill:var(--ink)}
+.ph{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.beam{fill:var(--ink)}.slur{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
+.ad{fill:none}
+.qn{width:.62em;height:1.1em;fill:currentColor;vertical-align:-.15em}
+/* Popup als Sheet */
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;justify-content:center;align-items:flex-start;padding:4vh 12px;overflow:auto}
+.modal.open{display:flex}
+.panel{width:min(720px,100%);background:var(--card);border-radius:30px;box-shadow:0 30px 80px rgba(0,0,0,.3);padding:clamp(18px,3vw,30px);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.xbtn{width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);cursor:pointer;display:grid;place-items:center;font-size:18px;flex:none}
+.xbtn:hover{background:var(--fill2)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+label.f{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}
+.wq{margin-top:22px;display:grid;gap:10px}
+.wl{font-size:17px;font-weight:700}.wl small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--fill);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .15s,transform .15s}
+.opts button:hover{background:var(--fill2)}.opts button:active{transform:scale(.96)}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.tsb{display:inline-grid!important;line-height:.95;font-size:22px;width:58px;height:66px;padding:0!important;place-content:center;border-radius:18px!important}
+.trow{display:flex;align-items:center;gap:14px}.trow b{font-size:20px;min-width:86px;text-align:end}
+.fmsg{min-height:1.4em;margin:8px 0 0;font-size:14px;font-weight:600;display:grid;gap:2px}
+.fmsg .e{color:var(--err)}.fmsg .w{color:var(--warn)}.fmsg .ok{color:var(--mut)}
+code{font:inherit;background:var(--fill);padding:0 5px;border-radius:6px}
+.pfoot{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.pfoot .btn{min-height:50px;padding:0 24px;font-size:16px}
+/* Noteneingabe */
+#vEdit .ehead{padding-bottom:14px}
+.ehead h1{font-size:clamp(26px,3.6vw,36px)}
+.ebtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn.pri.sm{min-width:0}
+.etabs{margin-top:16px}
+.estat{margin:14px 0 0;font-size:15px;font-weight:600;min-height:1.45em}
+.estat .w{color:var(--err)}
+.scard{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:12px 12px 6px;margin-top:12px}
+.score{width:100%}
+.srow{display:block;margin-bottom:4px}
+.score .ei,.score .mkg{cursor:pointer}
+.hit{fill:transparent}
+.selbg{fill:var(--acc);opacity:.4}
+.cur{fill:var(--acc)}
+.bl.bad{stroke:var(--err);stroke-width:3}
+.tie{fill:none;stroke:var(--ink);stroke-width:1.8}.tie.bad{stroke:var(--err)}
+.vb{fill:none;stroke:var(--ink);stroke-width:1.6}.vl{fill:var(--ink);font-size:14px;font-weight:700}
+.mn{fill:var(--mut);font-size:13px;font-weight:700}.mnc{text-anchor:middle}.zl{fill:var(--err);font-size:12px;font-weight:700}
+.txt{margin-top:18px;font-size:15px}.txt summary{cursor:pointer;min-height:36px;color:var(--mut);font-weight:600}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px;font-weight:600;color:var(--mut)}
+.ipanel{position:sticky;bottom:0;z-index:12;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-top:.5px solid var(--sep);border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.08);padding:12px max(3vw,12px) calc(14px + env(safe-area-inset-bottom))}
+.pal{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.pal::-webkit-scrollbar{display:none}
+.pal>*{flex:none}
+.pal button,.pal select{min-height:44px;min-width:44px;padding:0 13px;border:0;border-radius:999px;background:var(--fill);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;transition:background .15s,transform .15s}
+.pal select{font-weight:700;padding-right:10px;max-width:180px}
+.pal button:hover{background:var(--fill2)}.pal button:active{transform:scale(.95)}
+.pal button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.pal button:disabled{opacity:.35;cursor:default}
+.pal .sep{width:1px;height:28px;background:var(--sep);margin:0 4px}
+.pal .lab{font-size:13px;font-weight:700;color:var(--mut);padding-left:4px}
+.pal2{margin-top:6px}.pal2 button,.pal2 select{min-height:40px}
+.di{width:18px;height:28px}
+.ladder{overflow-x:auto;margin-top:8px;background:var(--card);border-radius:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);-webkit-overflow-scrolling:touch}
+.ladder svg{display:block;height:188px;width:auto}
+.lc{cursor:pointer}.lc .hb{fill:transparent;transition:fill .12s}.lc:hover .hb{fill:var(--fill)}
+.gh{fill:var(--card);stroke:var(--ink);stroke-width:2.2}.lc:hover .gh,.lc.on .gh{fill:var(--ink)}
+.lc:active .hb{fill:var(--fill2)}
+.lc.on .hb{fill:var(--acc);opacity:.35}
+.ln{fill:var(--ink);font-size:15px;font-weight:700;text-anchor:middle}
+@media(max-width:700px){.pal .tl{display:none}.ladder svg{height:142px}.ipanel{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}.ehead h1{font-size:24px}.estat{font-size:14px}}
+@media(max-width:600px){.brand{font-size:18px}.orb{width:74px;height:74px}.shead h1{font-size:28px}.playb{width:80px;height:80px}.modal{align-items:flex-end;padding:0}.panel{border-radius:28px 28px 0 0;max-height:94vh;overflow:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))}.tgs{gap:10px 8px}.tg{min-width:0;flex:1 1 0;font-size:12px}.tsb{width:48px;height:60px;font-size:20px}.opts{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ew" viewBox="-52 -52 104 104"><g id="ewg"></g></symbol></defs></svg>
+
+<header class="top">
+  <button class="home" id="homeBtn" aria-label="Zur Liederauswahl"><svg class="logo" viewBox="0 0 38 38" aria-hidden="true"><use href="#ew" width="38" height="38"/></svg><span class="brand">Alphorn<small>Übung macht den Meister</small></span></button>
+</header>
+
+<main>
+<section class="view" id="vLib" aria-labelledby="lH">
+  <div class="band">
+    <h1 id="lH">Liederrepertoire</h1>
+    <div class="ltools">
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input type="search" id="q" placeholder="Suchen" aria-label="Lieder suchen" autocomplete="off"><button class="clr" id="qClr" aria-label="Suche löschen" hidden>✕</button></label>
+      <label class="sortl">Sortieren<select id="sort" aria-label="Sortieren"><option value="new">Zuletzt hinzugefügt</option><option value="old">Zuerst hinzugefügt</option><option value="easy">Einfache zuerst</option><option value="hard">Schwierige zuerst</option><option value="az">Name A–Z</option></select></label>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="nores" id="noRes" hidden>Kein Lied gefunden.</p>
+  </div>
+  <div class="band setb" aria-labelledby="aH">
+    <h2 id="aH">Dein Alphorn</h2>
+    <div class="group">
+      <div class="grow"><span>Stimmung</span><select id="tuneSel" aria-label="Stimmung des Alphorns"></select></div>
+      <div class="grow"><span>Feinstimmung</span><div class="fine"><input type="range" class="ios" id="fine" min="-50" max="50" step="1" aria-label="Feinstimmung"><b id="fineL"></b></div></div>
+      <div class="grow"><button class="lnk" id="xferBtn">Lieder sichern oder übertragen</button></div>
+    </div>
+    <p class="sub">Feinstimmung: gleicht dein Horn an, falls es etwas höher oder tiefer klingt.</p>
+  </div>
+</section>
+
+<section class="view" id="vSong" aria-labelledby="sTitle" hidden>
+  <div class="band">
+    <div class="nav"><button class="back" id="backBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lieder</button><div class="seg" id="voices" role="group" aria-label="Stimme wählen"></div></div>
+    <div class="shead">
+      <div><h1 id="sTitle"></h1><p class="src" id="sSrc"></p></div>
+      <button class="orbw" id="orbW" aria-label="Stimmgerät"><div class="orb" id="orb"></div><span class="orbL" id="orbL">Stimmgerät</span></button>
+    </div>
+    <div class="stcard">
+      <div class="staff" id="staff">
+        <svg id="ssvg" role="img" aria-label="Laufende Noten"></svg>
+        <div class="count" id="count" hidden></div>
+        <div class="empty" id="empty" hidden><svg viewBox="0 0 56 56" aria-hidden="true"><use href="#ew" width="56" height="56"/></svg><p id="emptyT"></p><button class="btn pri" id="emptyB">Noten eintragen</button></div>
+      </div>
+      <div class="status"><span id="pos"></span><span id="hz"></span></div>
+    </div>
+    <div class="transport">
+      <button class="rb" id="rewBtn" aria-label="Zum Anfang"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="3" height="14" rx="1.5" fill="currentColor"/><path d="M19 6.2v11.6a1 1 0 0 1-1.55.83L10 13.5a1.8 1.8 0 0 1 0-3l7.45-5.13A1 1 0 0 1 19 6.2z" fill="currentColor"/></svg></button>
+      <button class="playb" id="playBtn" aria-label="Abspielen"></button>
+      <button class="rb" id="editBtn" aria-label="Noten bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 7l3 3" stroke="currentColor" stroke-width="2.2"/></svg></button>
+    </div>
+    <div class="tempo">
+      <button class="rb sm" id="tMinus" aria-label="Langsamer">−</button>
+      <div class="tmid"><div class="tlab"><span>Tempo</span><b id="pct">100 %</b></div><input type="range" class="ios" id="tempo" min="40" max="150" step="5" aria-label="Tempo in Prozent"></div>
+      <button class="rb sm" id="tPlus" aria-label="Schneller">+</button>
+    </div>
+    <div class="tgs" id="togs"></div>
+    <p class="msg" id="micMsg" hidden></p>
+    <p class="meta" id="sMeta"></p>
+  </div>
+</section>
+
+<section class="view" id="vEdit" aria-labelledby="eTitle" hidden>
+  <div class="band ehead">
+    <div class="nav"><button class="back" id="eBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Zurück</button><div class="ebtns"><button class="btn sm" id="eSet">Angaben</button><button class="btn sm pri" id="eDone">Fertig – üben</button></div></div>
+    <h1 id="eTitle"></h1><p class="src" id="eSrc"></p>
+    <div class="seg etabs" id="eTabs" role="group" aria-label="Stimme bearbeiten"></div>
+    <p class="estat" id="eStat" aria-live="polite"></p>
+    <div class="scard"><div class="score" id="score"></div></div>
+    <details class="txt"><summary>Als Text bearbeiten (für Profis)</summary><textarea id="eTxt" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="fmsg" id="eTxtMsg"></div><button class="btn sm" id="eTxtApply" style="margin-top:8px">Text übernehmen</button></details>
+    <div class="foot"><span>Alles wird automatisch gespeichert.</span><button class="lnk" id="eDel">Lied löschen</button></div>
+  </div>
+  <div class="ipanel">
+    <div class="pal" id="pal"></div>
+    <div class="ladder" id="ladder"></div>
+    <div class="pal pal2" id="pal2"></div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="panel" id="pWiz" role="dialog" aria-modal="true" aria-labelledby="wT" hidden>
+    <div class="phead"><h2 id="wT">Neues Lied</h2><button class="xbtn" data-close aria-label="Schliessen">✕</button></div>
+    <p class="sub">Diese Angaben findest du oben auf deinem Notenblatt. Du kannst sie später jederzeit ändern.</p>
+    <div class="fields">
+      <label class="f">Titel<input type="text" id="wTitle" maxlength="80"></label>
+      <label class="f">Komponist<input type="text" id="wSrc" maxlength="80"></label>
+    </div>
+    <div class="wq"><span class="wl">Taktart<small>die zwei Zahlen ganz am Anfang der Notenzeile</small></span><div class="opts" id="wTs"></div></div>
+    <div class="wq"><span class="wl">Auftakt<small>Beginnt das Stück mit einem unvollständigen Takt? Wie lang ist er?</small></span><div class="opts" id="wPk"></div></div>
+    <div class="wq"><span class="wl">Stimmen<small>Wie viele Alphornstimmen stehen auf dem Blatt?</small></span><div class="opts" id="wNv"></div></div>
+    <div class="wq"><span class="wl">Tempo<small>langsam um 60 · gemütlich um 80 · flott um 110 Schläge pro Minute</small></span><div class="trow"><input type="range" class="ios" id="wBpm" min="40" max="160" step="2" aria-label="Tempo"><b id="wBpmL"></b></div></div>
+    <div class="wq"><span class="wl">Schwierigkeit</span><div class="opts" id="wLvl"></div></div>
+    <div class="wq"><span class="wl">Dein Alphorn<small>gilt für alle Lieder</small></span><div><select id="wTune" aria-label="Stimmung des Alphorns"></select></div></div>
+    <div class="fmsg" id="wMsg"></div>
+    <div class="pfoot"><button class="btn pri" id="wGo">Los geht's</button><button class="btn" data-close>Abbrechen</button></div>
+  </div>
+  <div class="panel" id="pXf" role="dialog" aria-modal="true" aria-labelledby="xfT" hidden>
+    <div class="phead"><h2 id="xfT">Lieder sichern oder übertragen</h2><button class="xbtn" data-close aria-label="Schliessen">✕</button></div>
+    <p class="sub">Deine Lieder als Text. Kopiere ihn, um sie zu sichern oder auf ein anderes Gerät zu übertragen (z.&nbsp;B. vom Artefakt in Claude in diese App). Zum Einlesen den Text hier einfügen und «Einlesen» drücken.</p>
+    <textarea id="xTxt" spellcheck="false" style="min-height:180px;margin-top:14px"></textarea>
+    <div class="fmsg" id="xMsg"></div>
+    <div class="pfoot"><button class="btn pri" id="xCopy">Text kopieren</button><button class="btn" id="xIn">Einlesen</button></div>
+  </div>
+</div>
+
+<script src="lieder.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
