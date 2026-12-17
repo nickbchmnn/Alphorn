@@ -266,7 +266,7 @@ function notesSVG(c,pre){
 /* ---------- Zustand ---------- */
 let view='',song=null,vSel=0,cur=null,oth=[],stats=[],curIdx=-1,mv=null,lastT=null,W=0,PX=0;
 const st={playing:false,T:0,T0:0,A:0,cLen:0,bus:null,full:false};let pro=false;
-const bpmNow=()=>Math.round(song.bpm*(set.pct[song.id]||100)/100),spb=()=>60/bpmNow();
+const BF=.8,bpmNow=()=>Math.round(song.bpm*BF*(set.pct[song.id]||100)/100),spb=()=>60/bpmNow();
 const metAt=(c,b)=>{let r=c.mets[0];for(const m of c.mets)if(m.beat<=b+1e-6)r=m;return r};
 const stepOf=m=>m.d===8?1.5:4/m.d,mlOf=m=>m.n*4/m.d;
 function idxAt(T){const ev=cur.ev;if(!ev.length||T<0||T>=cur.tt)return -1;let lo=0,hi=ev.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(ev[m].t<=T)lo=m;else hi=m-1}return lo}
@@ -818,7 +818,7 @@ $('#backBtn').onclick=()=>go('');
 const togFav=id=>{if(set.fav[id])delete set.fav[id];else set.fav[id]=1;saveCfg();renderLib()};
 function openInfo(id){const s=getSong(id);if(!s)return;let p=null;try{p=prep(s,voicesOf(s)[0]||0)}catch(_){}
   const nn=p?p.ev.filter(e=>!e.rest).length:0,R=(ic,v)=>`<div class="ir"><span class="ii">${ic}</span><b>${v}</b></div>`;
-  $('#prT').textContent=s.title;$('#prBody').innerHTML=`<div class="inf2">`+(s.src?R('✎',esc(s.src)):'')+(s.ad?R('📅',fmtD(s.ad)):'')+R('👥',`${s.nv} ${s.nv===1?'Stimme':'Stimmen'}`)+R(QN,s.bpm)+R('𝄞',s.ts+(+s.pick?' · Auftakt':''))+(p?R('▥',`${p.wmax} Takte`):'')+(nn?R('♪',`${nn} Noten`):'')+R('▮',LVN[s.lvl]||'')+`</div>`;openModal('pr')}
+  $('#prT').textContent=s.title;$('#prBody').innerHTML=`<div class="inf2">`+(s.src?R('✎',esc(s.src)):'')+(s.ad?R('📅',fmtD(s.ad)):'')+R('👥',`${s.nv} ${s.nv===1?'Stimme':'Stimmen'}`)+R(QN,Math.round(s.bpm*BF))+R('𝄞',s.ts+(+s.pick?' · Auftakt':''))+(p?R('▥',`${p.wmax} Takte`):'')+(nn?R('♪',`${nn} Noten`):'')+R('▮',LVN[s.lvl]||'')+`</div>`;openModal('pr')}
 $('#cards').onclick=e=>{const nf=e.target.closest('[data-info]');if(nf){openInfo(nf.dataset.info);return}const fv=e.target.closest('[data-fav]');if(fv){togFav(fv.dataset.fav);return}const pg=e.target.closest('[data-prog]');if(pg){openProg(pg.dataset.prog);return}const b=e.target.closest('.card');if(!b)return;if(b.id==='newBtn'){openWiz(null,'new');return}openSong(b.dataset.id)};
 $('#playBtn').onclick=togglePlay;
 $('#rewBtn').onclick=()=>{halt();st.full=false;st.T=0;updPlayBtn();drawPos(true)};
