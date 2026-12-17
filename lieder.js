@@ -2,6 +2,15 @@
 // Format wie beim Export «Lieder sichern oder übertragen».
 window.ALPHORN_LIEDER = [
   {
+    id: "walliser-baerga", title: "Walliser Bärga", src: "Florian Burgener",
+    lvl: 2, ts: "4/4", bpm: 72, pick: 0, nv: 3, ad: 1797515300000, up: 1797515300000,
+    voices: [
+      "g'2 {<} e'8 g'8 c''8 d''8 {x} | {f} {>} e''2 {x} c''2, | d''2 g''4 e''8 d''8 | {>} c''1^, {x} | [3/4] |: {mf} e'2 g'4 | e''2 d''4 | c''2 e'4 | g'2., | d''2 g'4 | d''2 e''4 | [1 c''2 e''4 | d''2., :| [2 c''2.~ | c''2^ r8 {p} g'8 | [6/8] |: e'8. g'16 c''8 e''4 d''8 | c''4 e'8 g'4., | d''4 g'8 d''4 e''8 | c''4 e'8 g'4^, g'8 | e'8. g'16 c''8 e''4 d''8 | c''4 e''8 g''4., | d''4 g'8 d''4 e''8 | c''4.~ c''4^, g'8 :| {f} d''4 g'8 g''8. f''16 e''16 d''16 | {>} c''4.~ c''4^ {x} r8 | [4/4] g'2 {<} e'8 g'8 c''8 d''8 {x} | {f} {>} e''2 {x} c''2, | d''2 g''4 e''8 d''8 | {>} c''1^ {x}",
+      "e'2 {<} c'8 e'8 e'8 g'8 {x} | {f} {>} c''4 g'4 {x} e'2, | g'2 e''4 c''8 g'8 | {>} e'1^, {x} | [3/4] |: {mf} c'2 e'4 | c''2 g'4 | e'2 c'4 | e'2., | g'2 g'4 | g'2 g'4 | [1 e'2 g'4 | g'2., :| [2 e'2.~ | e'2^ r4 | [6/8] |: {p} c'8. e'16 e'8 g'4 g'8 | e'4 c'8 e'4., | g'4 g'8 g'4 g'8 | e'4 c'8 e'4^ r8 | c'8. e'16 e'8 g'4 g'8 | e'4 c''8 e''4., | g'4 g'8 g'4 g'8 | e'4.~ e'4^ r8 :| r2. | r2. | [4/4] e'2 {<} c'8 e'8 e'8 g'8 {x} | {f} {>} c''4 g'4 {x} e'2, | g'2 e''4 c''8 g'8 | {>} e'1^ {x}",
+      "c'2 c'4 g4 | c2 c'2 | g2 g2 | c'4 g4 c2^, | [3/4] |: r2. | c2 g4 | c'2. | c'2., | r2. | g2 g4 | [1 c'2 g4 | g2., :| [2 c'2 g4 | c2^ r4 | [6/8] |: r4 c'8 c4 g8 | c'4 c'8 c'4., | g4 g8 g4 g8 | c'4 c'8 c'4^ r8 | r4 g8 c4 g8 | c'4. c4., | g4 g8 g4 g8 | c'4 g8 g4^ r8 :| r2. | r2. | [4/4] c'2 c'4 g4 | c2 c'2 | g2 g2 | c'4 g4 c2^"
+    ]
+  },
+  {
     id: "wiit-use-luege", title: "Wiit use luege", src: "Hans-Jürg Sommer",
     lvl: 2, ts: "3/4", bpm: 76, pick: 0, nv: 3, ad: 1797512900000, up: 1797512900000,
     voices: [
