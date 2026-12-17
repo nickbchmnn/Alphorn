@@ -215,6 +215,31 @@ code{font:inherit;background:var(--fill);padding:0 5px;border-radius:6px}
 .ln{fill:var(--ink);font-size:15px;font-weight:700;text-anchor:middle}
 @media(max-width:700px){.pal .tl{display:none}.ladder svg{height:142px}.ipanel{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}.ehead h1{font-size:24px}.estat{font-size:14px}}
 @media(max-width:600px){.brand{font-size:18px}.orb{width:74px;height:74px}.shead h1{font-size:28px}.playb{width:80px;height:80px}.modal{align-items:flex-end;padding:0}.panel{border-radius:28px 28px 0 0;max-height:94vh;overflow:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))}.tgs{gap:10px 8px}.tg{min-width:0;flex:1 1 0;font-size:12px}.tsb{width:48px;height:60px;font-size:20px}.opts{gap:6px}}
+/* Score & Fortschritt */
+.ring .rn{fill:var(--ink);font-weight:700;letter-spacing:-.03em}.ring .rs2{fill:var(--mut);font-weight:700}
+.panel.sc{max-width:440px;text-align:center}
+.scTop{display:flex;justify-content:center;gap:8px;min-height:30px}
+.vchip{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:999px;background:var(--fill);font-weight:700;font-size:15px;padding:0 8px}
+.pchip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--ink);color:var(--card);font-weight:700;font-size:12px;letter-spacing:.06em;white-space:nowrap}
+.scRing{display:grid;place-items:center;margin:8px 0 6px}
+.scBar{display:flex;gap:4px;justify-content:center}.scBar i{display:block;flex:1;max-width:26px;height:10px;border-radius:5px}
+.scRec{font-weight:700;color:var(--acc);margin:14px 0 0;font-size:17px}
+.scNo{font-size:28px;margin:6px 0 0;color:var(--mut)}
+.scWk{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0 0}.scWk span{min-width:30px;height:30px;padding:0 9px;border-radius:9px;display:inline-grid;place-items:center;background:var(--fill);font-weight:700;font-size:14px;border:1.5px solid #ff3b30}
+.scWk span::before{content:'';}
+.scWk.sm{justify-content:flex-start;margin-top:6px}.scWk.sm span{min-width:24px;height:24px;font-size:12px;border-radius:7px}
+.scBtns{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:26px}.scBtns .btn{min-height:56px;padding:0 26px;font-size:17px}
+.pvs{display:grid;gap:12px;margin-top:18px;text-align:start}
+.pv{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--fill)}
+.pv .vchip{background:var(--card)}.pvb{flex:1}.pvb .scBar{justify-content:flex-start}.pvn{font-size:24px;min-width:28px;text-align:end;font-variant-numeric:tabular-nums}
+.prg{position:absolute;right:14px;bottom:50px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12));-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1px 1px rgba(255,255,255,.9),0 0 0 1px color-mix(in srgb,var(--pc) 45%,transparent),0 4px 14px color-mix(in srgb,var(--pc) 28%,transparent);cursor:pointer;transition:transform .15s}
+.prg:hover{transform:scale(1.05)}.prg:active{transform:scale(.95)}.prg b{font-size:15px;color:var(--pc);font-variant-numeric:tabular-nums}
+@media(prefers-color-scheme:dark){.prg{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 0 0 1px color-mix(in srgb,var(--pc) 50%,transparent),0 4px 14px color-mix(in srgb,var(--pc) 30%,transparent)}}
+.card{padding-bottom:18px}.card .cd{padding-inline-end:110px}
+.staff.pro #mv{filter:blur(9px);opacity:.45;transition:filter .4s,opacity .4s}
+.tg.dim{opacity:.35}.tg[aria-disabled=true] .ti{color:var(--mut)}
+.tpro[aria-pressed=true] .ti{background:linear-gradient(135deg,#e0b52f,#c8901a);color:#fff}
+.shake{animation:shk .35s}@keyframes shk{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -312,6 +337,14 @@ code{font:inherit;background:var(--fill);padding:0 5px;border-radius:6px}
     <div class="wq"><span class="wl">Dein Alphorn<small>gilt für alle Lieder</small></span><div><select id="wTune" aria-label="Stimmung des Alphorns"></select></div></div>
     <div class="fmsg" id="wMsg"></div>
     <div class="pfoot"><button class="btn pri" id="wGo">Los geht's</button><button class="btn" data-close>Abbrechen</button></div>
+  </div>
+  <div class="panel sc" id="pSc" role="dialog" aria-modal="true" aria-label="Ergebnis" hidden>
+    <div id="scBody"></div>
+    <div class="scBtns"><button class="btn pri" id="scAgain"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 3.5v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Nochmals üben</button><button class="rb" id="scHome" aria-label="Zur Hauptseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z" fill="currentColor"/></svg></button></div>
+  </div>
+  <div class="panel sc" id="pPr" role="dialog" aria-modal="true" aria-labelledby="prT" hidden>
+    <div class="phead"><h2 id="prT"></h2><button class="xbtn" id="prClose" aria-label="Schliessen">✕</button></div>
+    <div id="prBody"></div>
   </div>
   <div class="panel" id="pXf" role="dialog" aria-modal="true" aria-labelledby="xfT" hidden>
     <div class="phead"><h2 id="xfT">Lieder sichern oder übertragen</h2><button class="xbtn" data-close aria-label="Schliessen">✕</button></div>
