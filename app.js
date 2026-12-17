@@ -85,21 +85,21 @@ if(!cfg){if(TUNE[old.tune])set.tune=old.tune;set.fine=+old.fine||0}
 if(!TUNE[set.tune])set.tune='fis';set.fine=clamp(+set.fine||0,-50,50);
 const saveCfg=()=>LS.set('alph.cfg2',set);
 const TS=['2/2','2/4','3/4','4/4','3/8','6/8'];
-const clean=s=>{const vs=Array.isArray(s.voices)?s.voices:[s.notes||''];return {id:String(s.id).replace(/[^A-Za-z0-9-]/g,'').slice(0,40)||('u'+Date.now().toString(36)),own:true,title:String(s.title||'Ohne Titel').slice(0,80),src:String(s.src||'').slice(0,80),lvl:clamp(Math.round(+s.lvl||2),1,4),ts:TS.includes(s.ts)?s.ts:'4/4',bpm:clamp(Math.round(+s.bpm||72),30,220),pick:clamp(+s.pick||0,0,6),voices:[0,1,2].map(i=>String(vs[i]||'').slice(0,12000)),up:+s.up||0,ad:+s.ad||+s.up||0,nv:clamp(Math.round(+s.nv||([0,1,2].filter(i=>String(vs[i]||'').trim()).pop()+1)||1),1,3)}};
+const clean=s=>{const vs=Array.isArray(s.voices)?s.voices:[s.notes||''];return {id:String(s.id).replace(/[^A-Za-z0-9-]/g,'').slice(0,40)||('u'+Date.now().toString(36)),own:true,title:String(s.title||'Ohne Titel').slice(0,80),src:String(s.src||'').slice(0,80),lvl:clamp(Math.round(+s.lvl||2),1,4),ts:TS.includes(s.ts)?s.ts:'4/4',bpm:clamp(Math.round(+s.bpm||72),30,220),pick:clamp(+s.pick||0,0,6),voices:[0,1,2,3].map(i=>String(vs[i]||'').slice(0,12000)),up:+s.up||0,ad:+s.ad||+s.up||0,nv:clamp(Math.round(+s.nv||([0,1,2,3].filter(i=>String(vs[i]||'').trim()).pop()+1)||1),1,4)}};
 let MINE=(LS.get('alph.mine',[])||[]).filter(s=>s&&s.id).map(clean);
 const BUILTIN=(Array.isArray(window.ALPHORN_LIEDER)?window.ALPHORN_LIEDER:[]).filter(s=>s&&s.id).map(s=>Object.assign(clean(s),{ph:true,bi:true}));
 const PH=[...BUILTIN,...[{id:'baenklialp',title:'Uf de Bänklialp',src:'Johann Aregger'}].filter(p=>!BUILTIN.some(b=>b.id===p.id)).map(p=>Object.assign(clean(Object.assign({lvl:2,ts:'4/4',bpm:72},p)),{ph:true}))];
 const allSongs=()=>[...PH.map(p=>{const m=MINE.find(m=>m.id===p.id);return m&&(voicesOf(m).length||!voicesOf(p).length)?m:p}),...MINE.filter(m=>!PH.some(p=>p.id===m.id))];
 const getSong=id=>allSongs().find(s=>s.id===id)||null;
 const hasV=(s,v)=>!!String(s.voices[v]||'').trim();
-const voicesOf=s=>[0,1,2].filter(v=>hasV(s,v));
+const voicesOf=s=>[0,1,2,3].filter(v=>hasV(s,v));
 const f1=()=>440*2**((TUNE[set.tune][0]-69)/12)*2**(set.fine/1200);
 const QN='<svg class="qn" viewBox="0 0 10 18" aria-label="Viertel"><ellipse cx="4.2" cy="14.2" rx="3.9" ry="2.8" transform="rotate(-22 4.2 14.2)"/><rect x="6.7" y="1" width="1.5" height="13"/></svg>';
 /* ---------- Bewertung ---------- */
 const SC_TOL=25,SC_HIT=.35,SC_FULL=.85;
 const scCol=n=>n>=9?'#0b7a33':n>=7?'#34c759':n>=5?'#ffcc00':'#ff3b30';
 const scInk=n=>n>=5&&n<7?'#000':'#fff';
-const progOf=s=>set.prog[s.id]||(set.prog[s.id]={b:[0,0,0],w:[[],[],[]],p:[0,0,0]});
+const progOf=s=>set.prog[s.id]||(set.prog[s.id]={b:[0,0,0,0],w:[[],[],[],[]],p:[0,0,0,0]});
 const pctOf=s=>{const p=set.prog[s.id];if(!p)return 0;let t=0;for(let v=0;v<s.nv;v++)t+=Math.min(10,p.b[v]||0);return Math.round(t/(s.nv*10)*100)};
 const ring=(n,sz,col,txt,sub)=>{const r=sz/2-sz*.07,c=2*Math.PI*r,f=Math.max(0,Math.min(1,n));return `<svg class="ring" viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--fill2)" stroke-width="${sz*.09}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sz*.09}" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="${sub?'47%':'53%'}" text-anchor="middle" dominant-baseline="middle" class="rn" style="font-size:${sz*.34}px">${txt}</text>${sub?`<text x="50%" y="70%" text-anchor="middle" class="rs2" style="font-size:${sz*.12}px">${sub}</text>`:''}</svg>`};
 const lvBar=l=>`<span class="lv" role="img" aria-label="Stufe ${l} von 4">${[1,2,3,4].map(k=>`<i class="${k<=l?'f':''}"></i>`).join('')}</span>`;
@@ -389,8 +389,8 @@ const proOK=()=>!!(song&&set.prog[song.id]&&(set.prog[song.id].b[vSel]||0)>=10);
 const updHz=()=>{$('#hz').style.visibility=pro?'hidden':''};
 function renderHead(){
   $('#sTitle').textContent=song.title;$('#sSrc').textContent=song.src||'';
-  const vg=$('#voices');vg.hidden=song.nv<2;
-  vg.innerHTML=[...Array(song.nv).keys()].map(v=>`<button data-v="${v}" aria-pressed="${v===vSel&&hasV(song,v)}"${hasV(song,v)?'':' disabled'}>Stimme ${v+1}</button>`).join('');
+  const vg=$('#voices');vg.hidden=song.nv<2;vg.classList.toggle('v4',song.nv>3);
+  vg.innerHTML=[...Array(song.nv).keys()].map(v=>`<button data-v="${v}" aria-pressed="${v===vSel&&hasV(song,v)}"${hasV(song,v)?'':' disabled'} aria-label="Stimme ${v+1}"><span class="vw">Stimme </span>${v+1}</button>`).join('');
   const p=set.pct[song.id]||100;$('#tempo').value=p;paintR($('#tempo'));$('#pct').textContent=p+' %';
   renderTogs();
   const any=voicesOf(song).length>0;
@@ -468,7 +468,7 @@ function renderWiz(){
   const ob=(arr,cur,attr)=>arr.map(([v,t])=>`<button data-${attr}="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('');
   $('#wTs').innerHTML=TS.map(t=>{const [a,b]=t.split('/');return `<button class="tsb" data-ts="${t}" aria-pressed="${t===WZ.ts}" aria-label="${t}-Takt"><span>${a}</span><span>${b}</span></button>`}).join('');
   $('#wPk').innerHTML=ob(PKO,WZ.pk,'pk');
-  $('#wNv').innerHTML=ob([[1,'1 Stimme'],[2,'2 Stimmen'],[3,'3 Stimmen']],WZ.nv,'nv');
+  $('#wNv').innerHTML=ob([[1,'1 Stimme'],[2,'2 Stimmen'],[3,'3 Stimmen'],[4,'4 Stimmen']],WZ.nv,'nv');
   $('#wLvl').innerHTML=[1,2,3,4].map(l=>`<button data-lvl="${l}" aria-pressed="${l===WZ.lvl}">${lvBar(l)} ${LVN[l]}</button>`).join('');
   $('#wBpm').value=WZ.bpm;paintR($('#wBpm'));$('#wBpmL').innerHTML=`${QN} = ${WZ.bpm}`;
 }
@@ -497,7 +497,7 @@ const DIG={4:'1',6:'1.',2:'2',3:'2.',1:'4',1.5:'4.',.5:'8',.75:'8.',.25:'16'};
 const LENN={6:'punktierte Ganze',4:'Ganze',3:'punktierte Halbe',2:'Halbe',1.5:'punktierte Viertel',1:'Viertel',.75:'punktierte Achtel',.5:'Achtel',.25:'Sechzehntel'};
 const PIECES=[4,3,2,1.5,1,.75,.5,.25];
 const MKN={rs:'Wiederholung Anfang',re:'Wiederholung Ende',v1:'1. Haus',v2:'2. Haus',m:'Taktwechsel'};
-const E={id:null,meta:null,v:0,items:[[],[],[]],sel:-1,dur:1,undo:[]};
+const E={id:null,meta:null,v:0,items:[[],[],[],[]],sel:-1,dur:1,undo:[]};
 const isNR=it=>it&&(it.k==='n'||it.k==='r');
 function textToItems(txt){
   const items=[],errs=[];let d=1,pend='',hpend='';
@@ -734,7 +734,7 @@ function showScore(sc,weak,rec,unlock){
   openModal('sc');
 }
 function openProg(id){
-  const s=getSong(id);if(!s)return;const p=set.prog[id]||{b:[0,0,0],w:[[],[],[]],p:[0,0,0]},pc=pctOf(s),col=pc>=100?'#0b7a33':pc>0?scCol(Math.max(1,Math.round(pc/10))):'var(--mut)';
+  const s=getSong(id);if(!s)return;const p=set.prog[id]||{b:[0,0,0,0],w:[[],[],[],[]],p:[0,0,0,0]},pc=pctOf(s),col=pc>=100?'#0b7a33':pc>0?scCol(Math.max(1,Math.round(pc/10))):'var(--mut)';
   $('#prT').textContent=s.title;
   $('#prBody').innerHTML=`<div class="scRing">${ring(pc/100,150,col,pc+'<tspan style="font-size:.5em"> %</tspan>','')}</div>`+
     `<div class="pvs">${[...Array(s.nv).keys()].map(v=>{const b=p.b[v]||0,c=b?scCol(b):'var(--fill2)',w=(p.w[v]||[]);return `<div class="pv"><span class="vchip">${v+1}</span><div class="pvb"><div class="scBar">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<i style="background:${k<=b?c:'var(--fill2)'}"></i>`).join('')}</div>${b&&b<10&&w.length?`<div class="scWk sm">${w.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div><b class="pvn" style="color:${b?c:'var(--mut)'}">${b||'–'}</b>${b>=10?`<span class="pchip">PRO${p.p[v]?' '+p.p[v]:''}</span>`:''}</div>`}).join('')}</div>`;
