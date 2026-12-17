@@ -74,7 +74,7 @@ input.ios::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;ba
 .card .cs{color:var(--mut);font-size:15px;font-weight:600}
 .card .cm{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:600;align-self:end;flex-wrap:wrap;color:var(--mut)}
 .card .cm .lv{color:var(--ink)}
-.card .ewm{position:absolute;top:16px;right:16px;width:28px;height:28px}.card .ewm.sh{right:52px}
+.card .ewm{position:absolute;top:16px;right:16px;width:28px;height:28px}.card .ewm.sh{right:88px}.card .okm.okm{right:52px}.card .ewm.ewm:not(.sh){right:52px}.card .ewm.sh.sh{right:88px}.card .fav{position:absolute;top:12px;right:12px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;cursor:pointer;z-index:2}.card .fav svg{width:26px;height:26px;fill:none;stroke:var(--mut);stroke-width:1.8;transition:transform .15s}.card .fav.on svg{fill:#ffcc00;stroke:#e0a800}.card .fav:active svg{transform:scale(.85)}.card .ct.ct{padding-inline-end:84px}
 .card .okm{position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;background:#34c759;display:grid;place-items:center;box-shadow:0 2px 6px rgba(52,199,89,.35)}.card .okm svg{width:20px;height:20px}
 .card .cd{font-size:13px;font-weight:600;color:var(--mut);align-self:end}
 .ltools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px}
@@ -236,11 +236,19 @@ code{font:inherit;background:var(--fill);padding:0 5px;border-radius:6px}
 .prg{position:absolute;right:14px;bottom:50px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12));-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1px 1px rgba(255,255,255,.9),0 0 0 1px color-mix(in srgb,var(--pc) 45%,transparent),0 4px 14px color-mix(in srgb,var(--pc) 28%,transparent);cursor:pointer;transition:transform .15s}
 .prg:hover{transform:scale(1.05)}.prg:active{transform:scale(.95)}.prg b{font-size:15px;color:var(--pc);font-variant-numeric:tabular-nums}
 @media(prefers-color-scheme:dark){.prg{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 0 0 1px color-mix(in srgb,var(--pc) 50%,transparent),0 4px 14px color-mix(in srgb,var(--pc) 30%,transparent)}}
-.card{padding-bottom:18px}.card .cd{padding-inline-end:110px}
+.card{padding-bottom:18px}.card .cd{padding-inline-end:110px}.card .inf{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--mut);color:var(--mut);font:italic 700 15px/1 Georgia,serif;cursor:pointer}.card .inf:active{transform:scale(.9)}.inf2{display:grid;gap:10px;margin-top:14px;text-align:start}.inf2 .ir{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--fill);font-size:16px}.inf2 .ii{width:26px;text-align:center;font-size:18px;color:var(--mut)}.inf2 .ii .qn{height:18px;width:auto;fill:currentColor}
 .staff.pro #mv{filter:blur(9px);opacity:.45;transition:filter .4s,opacity .4s}
 .tg.dim{opacity:.35}.tg[aria-disabled=true] .ti{color:var(--mut)}
 .tpro[aria-pressed=true] .ti{background:linear-gradient(135deg,#e0b52f,#c8901a);color:#fff}
 .shake{animation:shk .35s}@keyframes shk{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+.scTk{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.scTk span{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px;border-radius:999px;font-weight:700;font-size:15px}
+.scTk .scBpm{background:var(--fill);color:var(--ink)}.scTk small{font-weight:500;opacity:.6}
+.scTk .qn{height:15px;width:auto;fill:currentColor}
+#backNote{position:absolute;left:50%;top:10px;transform:translate(-50%,-6px);padding:6px 14px;border-radius:999px;background:var(--ink);color:var(--card);font-weight:700;font-size:14px;opacity:0;pointer-events:none;z-index:5}
+#backNote.show{animation:bkn 1.8s ease forwards}
+@keyframes bkn{0%{opacity:0;transform:translate(-50%,-6px)}12%,70%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 /* App: Safe-Area */
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 .top{padding-top:max(10px,env(safe-area-inset-top))}
@@ -287,7 +295,7 @@ main{padding-bottom:env(safe-area-inset-bottom)}
       <button class="orbw" id="orbW" aria-label="Stimmgerät"><div class="orb" id="orb"></div><span class="orbL" id="orbL">Stimmgerät</span></button>
     </div>
     <div class="stcard">
-      <div class="staff" id="staff">
+      <div class="staff" id="staff"><div id="backNote" aria-live="polite">↺ 3 Töne zurück</div>
         <svg id="ssvg" role="img" aria-label="Laufende Noten"></svg>
         <div class="count" id="count" hidden></div>
         <div class="empty" id="empty" hidden><svg viewBox="0 0 56 56" aria-hidden="true"><use href="#ew" width="56" height="56"/></svg><p id="emptyT"></p><button class="btn pri" id="emptyB">Noten eintragen</button></div>
