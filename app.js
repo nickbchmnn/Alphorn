@@ -166,7 +166,7 @@ function toast(txt){const o=$('#backNote');if(!o)return;o.textContent=txt;o.clas
 const lvBar=l=>`<span class="lv" role="img" aria-label="Stufe ${l} von 4">${[1,2,3,4].map(k=>`<i class="${k<=l?'f':''}"></i>`).join('')}</span>`;
 
 /* ---------- Notenbild ---------- */
-const Y0=150,SP=7,yOf=s=>Y0-s*SP,CLW=86,LP=24,HX=20,SH=262;
+let SK=1;const Y0=150,SP=7,yOf=s=>Y0-s*SP,CLW=86,LP=24,HX=20,SH=262;
 let CLEF=null;
 function buildEw(){
   let s='';const L=[44,36,42,34,44,38,42,35,40];
@@ -284,7 +284,7 @@ function clickBeats(c){
 }
 
 function renderStaff(){
-  const box=$('#staff'),svg=$('#ssvg');W=box.clientWidth||600;
+  const box=$('#staff'),svg=$('#ssvg');{const cw=box.clientWidth||600,ch=box.clientHeight||SH;SK=Math.max(1,Math.min(1.45,ch/SH,cw/520));W=cw/SK}
   PX=CLW+Math.max(40,Math.round((W-CLW)*.24));cur.ppb=cur.ppb0*clamp(W/760,.7,1);
   svg.setAttribute('viewBox',`0 0 ${W} ${SH}`);
   const has=cur.ev.length>0;$('#empty').hidden=has;
@@ -864,9 +864,9 @@ $('#xIn').onclick=()=>{
 };
 const staff=$('#staff');let drag=null;
 staff.addEventListener('pointerdown',e=>{if(!cur||!cur.ev.length||e.button||e.target.closest('button'))return;if(st.playing)pause();drag={x:e.clientX,b:beatAt(st.T),moved:false};try{staff.setPointerCapture(e.pointerId)}catch(_){}});
-staff.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;if(drag.moved){st.full=false;st.T=timeAt(clamp(drag.b-dx/cur.ppb,0,cur.beats-1e-6));updPlayBtn()}});
+staff.addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.x)/SK;if(Math.abs(dx)>4)drag.moved=true;if(drag.moved){st.full=false;st.T=timeAt(clamp(drag.b-dx/cur.ppb,0,cur.beats-1e-6));updPlayBtn()}});
 const endDrag=e=>{if(!drag)return;
-  if(!drag.moved&&e.type==='pointerup'){const r=staff.getBoundingClientRect(),b=beatAt(st.T)+(e.clientX-r.left-PX)/cur.ppb;let best=0,bd=1e9;cur.ev.forEach((v,i)=>{const d=Math.abs(v.beat-b);if(!v.rest&&d<bd){bd=d;best=i}});st.full=false;st.T=cur.ev[best].t;updPlayBtn()}
+  if(!drag.moved&&e.type==='pointerup'){const r=staff.getBoundingClientRect(),b=beatAt(st.T)+((e.clientX-r.left)/SK-PX)/cur.ppb;let best=0,bd=1e9;cur.ev.forEach((v,i)=>{const d=Math.abs(v.beat-b);if(!v.rest&&d<bd){bd=d;best=i}});st.full=false;st.T=cur.ev[best].t;updPlayBtn()}
   drag=null};
 staff.addEventListener('pointerup',endDrag);staff.addEventListener('pointercancel',endDrag);
 document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{})},true);
@@ -905,7 +905,7 @@ $('#fine').value=set.fine;paintR($('#fine'));$('#fineL').textContent=(set.fine>0
 CLEF=measureClef();
 route();
 let scoreW=0;
-new ResizeObserver(()=>{if(view==='song'&&cur&&Math.abs(staff.clientWidth-W)>1)renderStaff()}).observe(staff);
+let lastSH=0;new ResizeObserver(()=>{if(view==='song'&&cur&&(Math.abs(staff.clientWidth/SK-W)>1||Math.abs(staff.clientHeight-lastSH)>1)){lastSH=staff.clientHeight;renderStaff()}}).observe(staff);
 new ResizeObserver(()=>{const w=$('#score').clientWidth;if(view==='edit'&&E.meta&&Math.abs(w-scoreW)>1){scoreW=w;renderEditAll(false)}}).observe($('#score'));
 new ResizeObserver(()=>{const w=$('#ladder').clientWidth;if(view==='edit'&&w&&Math.abs(w-ladW)>1)renderLadder()}).observe($('#ladder'));
 if(document.fonts&&document.fonts.load)document.fonts.load('100px "Noto Music"','\u{1D11E}').then(()=>{const c=measureClef();if(c){CLEF=c;if(view==='song')renderStaff();if(view==='edit'){renderLadder();renderEditAll(false)}}}).catch(()=>{});
