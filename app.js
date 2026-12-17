@@ -88,7 +88,7 @@ const TS=['2/2','2/4','3/4','4/4','3/8','6/8'];
 const clean=s=>{const vs=Array.isArray(s.voices)?s.voices:[s.notes||''];return {id:String(s.id).replace(/[^A-Za-z0-9-]/g,'').slice(0,40)||('u'+Date.now().toString(36)),own:true,title:String(s.title||'Ohne Titel').slice(0,80),src:String(s.src||'').slice(0,80),lvl:clamp(Math.round(+s.lvl||2),1,4),ts:TS.includes(s.ts)?s.ts:'4/4',bpm:clamp(Math.round(+s.bpm||72),30,220),pick:clamp(+s.pick||0,0,6),voices:[0,1,2].map(i=>String(vs[i]||'').slice(0,12000)),up:+s.up||0,ad:+s.ad||+s.up||0,nv:clamp(Math.round(+s.nv||([0,1,2].filter(i=>String(vs[i]||'').trim()).pop()+1)||1),1,3)}};
 let MINE=(LS.get('alph.mine',[])||[]).filter(s=>s&&s.id).map(clean);
 const BUILTIN=(Array.isArray(window.ALPHORN_LIEDER)?window.ALPHORN_LIEDER:[]).filter(s=>s&&s.id).map(s=>Object.assign(clean(s),{ph:true,bi:true}));
-const PH=[...BUILTIN,...[{id:'baenklialp',title:'Uf de Bänklialp',src:'Johann Aregger'},{id:'walliser-baerga',title:'Walliser Bärga',src:'Florian Burgener'}].filter(p=>!BUILTIN.some(b=>b.id===p.id)).map(p=>Object.assign(clean(Object.assign({lvl:2,ts:'4/4',bpm:72},p)),{ph:true}))];
+const PH=[...BUILTIN,...[{id:'baenklialp',title:'Uf de Bänklialp',src:'Johann Aregger'}].filter(p=>!BUILTIN.some(b=>b.id===p.id)).map(p=>Object.assign(clean(Object.assign({lvl:2,ts:'4/4',bpm:72},p)),{ph:true}))];
 const allSongs=()=>[...PH.map(p=>{const m=MINE.find(m=>m.id===p.id);return m&&(voicesOf(m).length||!voicesOf(p).length)?m:p}),...MINE.filter(m=>!PH.some(p=>p.id===m.id))];
 const getSong=id=>allSongs().find(s=>s.id===id)||null;
 const hasV=(s,v)=>!!String(s.voices[v]||'').trim();

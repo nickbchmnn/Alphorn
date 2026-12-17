@@ -2,7 +2,7 @@
 // Format wie beim Export «Lieder sichern oder übertragen».
 window.ALPHORN_LIEDER = [
   {
-    id: "walliser-baerga", title: "Walliser Bärga", src: "Florian Burgener",
+    id: "walliser-baerga-burgener", title: "Walliser Bärga", src: "Florian Burgener",
     lvl: 2, ts: "4/4", bpm: 72, pick: 0, nv: 3, ad: 1797515300000, up: 1797515300000,
     voices: [
       "g'2 {<} e'8 g'8 c''8 d''8 {x} | {f} {>} e''2 {x} c''2, | d''2 g''4 e''8 d''8 | {>} c''1^, {x} | [3/4] |: {mf} e'2 g'4 | e''2 d''4 | c''2 e'4 | g'2., | d''2 g'4 | d''2 e''4 | [1 c''2 e''4 | d''2., :| [2 c''2.~ | c''2^ r8 {p} g'8 | [6/8] |: e'8. g'16 c''8 e''4 d''8 | c''4 e'8 g'4., | d''4 g'8 d''4 e''8 | c''4 e'8 g'4^, g'8 | e'8. g'16 c''8 e''4 d''8 | c''4 e''8 g''4., | d''4 g'8 d''4 e''8 | c''4.~ c''4^, g'8 :| {f} d''4 g'8 g''8. f''16 e''16 d''16 | {>} c''4.~ c''4^ {x} r8 | [4/4] g'2 {<} e'8 g'8 c''8 d''8 {x} | {f} {>} e''2 {x} c''2, | d''2 g''4 e''8 d''8 | {>} c''1^ {x}",
