@@ -89,7 +89,7 @@ const clean=s=>{const vs=Array.isArray(s.voices)?s.voices:[s.notes||''];return {
 let MINE=(LS.get('alph.mine',[])||[]).filter(s=>s&&s.id).map(clean);
 const BUILTIN=(Array.isArray(window.ALPHORN_LIEDER)?window.ALPHORN_LIEDER:[]).filter(s=>s&&s.id).map(s=>Object.assign(clean(s),{ph:true,bi:true}));
 const PH=[...BUILTIN,...[{id:'baenklialp',title:'Uf de Bänklialp',src:'Johann Aregger'},{id:'walliser-baerga',title:'Walliser Bärga',src:'Florian Burgener'}].filter(p=>!BUILTIN.some(b=>b.id===p.id)).map(p=>Object.assign(clean(Object.assign({lvl:2,ts:'4/4',bpm:72},p)),{ph:true}))];
-const allSongs=()=>[...PH.map(p=>MINE.find(m=>m.id===p.id)||p),...MINE.filter(m=>!PH.some(p=>p.id===m.id))];
+const allSongs=()=>[...PH.map(p=>{const m=MINE.find(m=>m.id===p.id);return m&&(voicesOf(m).length||!voicesOf(p).length)?m:p}),...MINE.filter(m=>!PH.some(p=>p.id===m.id))];
 const getSong=id=>allSongs().find(s=>s.id===id)||null;
 const hasV=(s,v)=>!!String(s.voices[v]||'').trim();
 const voicesOf=s=>[0,1,2].filter(v=>hasV(s,v));
