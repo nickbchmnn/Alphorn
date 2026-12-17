@@ -105,7 +105,7 @@ const ring=(n,sz,col,txt,sub)=>{const r=sz/2-sz*.07,c=2*Math.PI*r,f=Math.max(0,M
 /* ---------- Automatisch zurück & Pro-Tempo ---------- */
 let missRun=0,ons=[],onN=0,onSil=0,onCand=null;
 function chkMiss(k){
-  if(!st.playing||pro||!mic||micState!=='on'||set.tog.back===false||st.T<0)return false;
+  if(!st.playing||pro||!mic||micState!=='on'||set.tog.back!==true||st.T<0)return false;
   const e=cur.ev[k];if(!e||e.rest)return false;const s=stats[k];if(!s||s.n<=4)return false;
   if(s.g/s.n>=SC_HIT){missRun=0;return false}
   if(++missRun<2)return false;
@@ -464,9 +464,9 @@ const TGI={back:'<path d="M9 7H5V3" fill="none" stroke="currentColor" stroke-wid
   mel:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   pro:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="currentColor"/>',lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/>',oth:'<circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 14c2.2 0 3.7 1.4 4.2 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 function renderTogs(){
-  const T=[['met','Metronom'],['mel','Ton'],['back','Zurück']];if(oth.length)T.push(['oth','Andere Stimmen']);T.push(['pro','Pro']);
+  const T=[['met','Metronom'],['mel','Ton'],['back','Auto-Zurück']];if(oth.length)T.push(['oth','Andere Stimmen']);T.push(['pro','Pro']);
   const unl=proOK();if(pro&&!unl)pro=false;$('#staff').classList.toggle('pro',pro);
-  $('#togs').innerHTML=T.map(([k,t])=>{if(k==='pro')return `<button class="tg tpro" data-k="pro" aria-pressed="${pro}" ${unl?'':'aria-disabled="true"'}><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${unl?TGI.pro:TGI.lock}</svg></span>${t}<span class="st">${unl?(pro?'an':'aus'):'ab 10/10'}</span></button>`;const on=k==='met'?(!!set.tog.met||pro):k==='back'?set.tog.back!==false:!!set.tog[k];const dim=pro&&k!=='met';return `<button class="tg${dim?' dim':''}" data-k="${k}" aria-pressed="${on&&!dim}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${TGI[k]}</svg></span>${t}<span class="st">${on?'an':'aus'}</span></button>`}).join('');
+  $('#togs').innerHTML=T.map(([k,t])=>{if(k==='pro')return `<button class="tg tpro" data-k="pro" aria-pressed="${pro}" ${unl?'':'aria-disabled="true"'}><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${unl?TGI.pro:TGI.lock}</svg></span>${t}<span class="st">${unl?(pro?'an':'aus'):'ab 10/10'}</span></button>`;const on=k==='met'?(!!set.tog.met||pro):!!set.tog[k];const dim=pro&&k!=='met';return `<button class="tg${dim?' dim':''}" data-k="${k}" aria-pressed="${on&&!dim}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${TGI[k]}</svg></span>${t}<span class="st">${on?'an':'aus'}</span></button>`}).join('');
 }
 const paintR=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
 function loadSong(id){
@@ -827,7 +827,7 @@ const stepTempo=d=>{const t=$('#tempo');t.value=clamp(+t.value+d,40,150);paintR(
 $('#tMinus').onclick=()=>stepTempo(-5);$('#tPlus').onclick=()=>stepTempo(5);
 $('#tempo').onchange=()=>{const T=st.playing?Math.max(0,curT()):st.T,v=+$('#tempo').value;if(v===100)delete set.pct[song.id];else set.pct[song.id]=v;saveCfg();$('#pct').textContent=v+' %';if(st.playing){halt();st.T=T;startPlay(false)}else{curIdx=-2;drawPos(true)}};
 $('#voices').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||b.disabled)return;set.voice[song.id]=+b.dataset.v;saveCfg();loadSong(song.id)};
-$('#togs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='pro'){if(!proOK()){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}pro=!pro;renderTogs();updHz();restart();return}if(pro)return;set.tog[k]=k==='back'?set.tog.back===false:!set.tog[k];saveCfg();renderTogs();if(k!=='back')restart()};
+$('#togs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='pro'){if(!proOK()){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}pro=!pro;renderTogs();updHz();restart();return}if(pro)return;set.tog[k]=!set.tog[k];saveCfg();renderTogs();if(k!=='back')restart()};
 $('#orbW').onclick=()=>{ensureCtx();if(micState!=='on'){micState='off';startMic()}};
 $('#editBtn').onclick=()=>{E.v=vSel;if(!isSaved(song.id)){const c=clean(Object.assign({},song,{up:Date.now()}));upsert(c);persistMine(true)}go('noten-'+song.id)};
 $('#emptyB').onclick=()=>openSong(song.id);
