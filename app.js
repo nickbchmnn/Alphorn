@@ -112,7 +112,7 @@ function chkMiss(k){
   let j=k,c=0;while(j>0&&c<3){j--;if(!cur.ev[j].rest)c++}
   document.getElementById('n'+k)?.classList.remove('on');paintDot(k);
   halt();st.T=cur.ev[j].t;curIdx=-2;lastT=null;startPlay(true);updPlayBtn();
-  const o=$('#backNote');if(o){o.classList.remove('show');void o.offsetWidth;o.classList.add('show')}
+  toast('↺ 3 Töne zurück')
   return true;
 }
 function trackOn(res){
@@ -138,6 +138,31 @@ function tempoScore(){
   const sc=clamp(Math.round(10-Math.max(0,jit-.08)/.04-Math.max(0,dev-.03)*50),1,10);
   return {sc,bpm:Math.round(bpmNow()/k),goal:bpmNow()};
 }
+/* ---------- Fingerschnippen: Start / Pause ---------- */
+let snNf=.004,snLast=-9,snPrev=0;const SNW=512;
+function snapFeat(b){
+  const n=b.length;let pk=0,pi=1;for(let i=1;i<n;i++){const d=Math.abs(b[i]-b[i-1]);if(d>pk){pk=d;pi=i}}
+  let s=Math.max(1,pi-128);if(s+SNW>n)s=n-SNW;const e=s+SNW;let E=0,H=0;
+  for(let i=s;i<e;i++){E+=b[i]*b[i];const d=b[i]-b[i-1];H+=d*d}
+  let P=0;const pe=Math.max(1,s-SNW);for(let i=pe;i<s;i++){const d=b[i]-b[i-1];P+=d*d}P=s>pe?P/(s-pe):H/SNW;
+  let per=0,pos=false;for(let t=6;t<220;t++){let ac=0,m=0;for(let i=s;i<e-t;i++){ac+=b[i]*b[i+t];m+=b[i]*b[i]+b[i+t]*b[i+t]}const v=m>0?2*ac/m:0;if(v<0)pos=true;else if(pos&&v>per)per=v}
+  return {pk,hr:H/SNW,rat:Math.sqrt(H/Math.max(E,1e-12)),per,pre:P};
+}
+let snCand=null;
+function tailHp(b){let H=0;const n=b.length;for(let i=n-SNW;i<n;i++){const d=b[i]-b[i-1];H+=d*d}return H/SNW}
+function snapTick(b){
+  if(!cur||!cur.ev.length)return;
+  const t=ctx.currentTime;
+  if(snCand){if(t-snCand.t<.07)return;const ok=tailHp(b)<snCand.hr*.12;const c=snCand;snCand=null;if(ok)snapFire(c.t);return}
+  const f=snapFeat(b),hr=Math.sqrt(f.hr);
+  const hit=f.pk>Math.max(.06,14*snNf)&&f.rat>.3&&f.per<.6&&f.hr>10*Math.max(f.pre,snNf*snNf);
+  if(!hit){snNf+=(Math.min(hr,snNf*4)-snNf)*.02;snNf=Math.max(.0015,snNf);return}
+  if(t-snLast<.8)return;
+  if(st.playing&&st.ck&&st.ck.some(c=>t>c-.01&&t<c+.2))return;
+  snCand={t,hr:f.hr};
+}
+function snapFire(t){if(view!=='song')return;snLast=t;const was=st.playing;togglePlay();toast(was?'⏸ Pause':'▶ Start')}
+function toast(txt){const o=$('#backNote');if(!o)return;o.textContent=txt;o.classList.remove('show');void o.offsetWidth;o.classList.add('show')}
 const lvBar=l=>`<span class="lv" role="img" aria-label="Stufe ${l} von 4">${[1,2,3,4].map(k=>`<i class="${k<=l?'f':''}"></i>`).join('')}</span>`;
 
 /* ---------- Notenbild ---------- */
@@ -307,7 +332,7 @@ function voice(out,f,at,dur,vel,soft,vel2){
 function click(out,at,acc){
   const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=acc?1760:1180;
   g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(acc?.5:.3,at+.002);g.gain.exponentialRampToValueAtTime(.0001,at+.05);
-  o.connect(g);g.connect(out);o.start(at);o.stop(at+.06);
+  o.connect(g);g.connect(out);o.start(at);o.stop(at+.06);if(st.ck)st.ck.push(at);
 }
 function vols(ev){
   const n=ev.length,vs=new Array(n),ve=new Array(n);let v=VOL.mf;
@@ -325,7 +350,7 @@ function startPlay(count){
   const sp=spb(),m0=cur.mets[0],cs=stepOf(m0),cLen=count?mlOf(m0):0;
   if(st.T<=1e-6){stats=[];st.full=true;document.querySelectorAll('#ssvg .ad').forEach(c=>c.style.fill='')}
   missRun=0;if(st.T<=1e-6){ons=[];onN=0;onCand=null}st.cLen=cLen;st.T0=st.T;st.A=ctx.currentTime+.12+cLen*sp;
-  const bus=ctx.createGain(),cb=ctx.createGain();bus.connect(master);cb.connect(master);st.bus=[bus,cb];
+  st.ck=[];const bus=ctx.createGain(),cb=ctx.createGain();bus.connect(master);cb.connect(master);st.bus=[bus,cb];
   const at=T=>st.A+(T-st.T0)*sp;
   for(let k=0;k<cLen/cs-1e-6;k++)click(cb,st.A-(cLen-k*cs)*sp,k===0);
   if(set.tog.mel&&!pro){const [vs,ve]=vols(cur.ev);let ps=false;cur.ev.forEach((e,i)=>{
@@ -387,7 +412,7 @@ function stopMic(){if(mic){mic.stream.getTracks().forEach(t=>t.stop());try{mic.s
 function tunerTick(now){
   let res=null,tg=0;
   if(mic&&ctx.state==='running'){
-    mic.an.getFloatTimeDomainData(mic.buf);
+    mic.an.getFloatTimeDomainData(mic.buf);snapTick(mic.buf);
     const r=detect(mic.buf,ctx.sampleRate),ev=st.playing&&curIdx>=0?cur.ev[curIdx]:null;tg=ev&&!ev.rest?ev.h:0;
     if(r){
       med.push(r.f);if(med.length>3)med.shift();
