@@ -148,20 +148,26 @@ function snapFeat(b){
   let per=0,pos=false;for(let t=6;t<220;t++){let ac=0,m=0;for(let i=s;i<e-t;i++){ac+=b[i]*b[i+t];m+=b[i]*b[i]+b[i+t]*b[i+t]}const v=m>0?2*ac/m:0;if(v<0)pos=true;else if(pos&&v>per)per=v}
   return {pk,hr:H/SNW,rat:Math.sqrt(H/Math.max(E,1e-12)),per,pre:P};
 }
-let snCand=null;
+let snCand=null,snPend=null,snBlock=-9;
 function tailHp(b){let H=0;const n=b.length;for(let i=n-SNW;i<n;i++){const d=b[i]-b[i-1];H+=d*d}return H/SNW}
 function snapTick(b){
   if(!cur||!cur.ev.length)return;
   const t=ctx.currentTime;
+  if(snPend!=null&&t-snPend>=.7){snPend=null;snapAct(false)}
   if(snCand){if(t-snCand.t<.07)return;const ok=tailHp(b)<snCand.hr*.12;const c=snCand;snCand=null;if(ok)snapFire(c.t);return}
   const f=snapFeat(b),hr=Math.sqrt(f.hr);
   const hit=f.pk>Math.max(.06,14*snNf)&&f.rat>.3&&f.per<.6&&f.hr>10*Math.max(f.pre,snNf*snNf);
   if(!hit){snNf+=(Math.min(hr,snNf*4)-snNf)*.02;snNf=Math.max(.0015,snNf);return}
-  if(t-snLast<.8)return;
+  if(t<snBlock||t-snLast<.15)return;
   if(st.playing&&st.ck&&st.ck.some(c=>t>c-.01&&t<c+.2))return;
   snCand={t,hr:f.hr};
 }
-function snapFire(t){if(view!=='song')return;snLast=t;const was=st.playing;togglePlay();toast(was?'⏸ Pause':'▶ Start')}
+function snapFire(t){if(view!=='song')return;snLast=t;if(snPend!=null){snPend=null;snapAct(true)}else snPend=t}
+function snapAct(dbl){
+  if(view!=='song'||!cur||!cur.ev.length)return;snBlock=ctx.currentTime+.45;
+  if(dbl){halt();st.T=0;curIdx=-2;lastT=null;startPlay(true);updPlayBtn();toast('⏮ Von vorne');return}
+  const was=st.playing;togglePlay();toast(was?'⏸ Pause':'▶ Start');
+}
 function toast(txt){const o=$('#backNote');if(!o)return;o.textContent=txt;o.classList.remove('show');void o.offsetWidth;o.classList.add('show')}
 const lvBar=l=>`<span class="lv" role="img" aria-label="Stufe ${l} von 4">${[1,2,3,4].map(k=>`<i class="${k<=l?'f':''}"></i>`).join('')}</span>`;
 
