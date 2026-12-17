@@ -69,7 +69,7 @@ function prep(song,v){
     if(Math.abs(len-exp)>1e-6&&!(m>=beat-1e-6&&len<exp))warn.push(`${meas(prev)}: ${fmt(len)} statt ${fmt(exp)} Viertel`);prev=m}
   let cross=0;
   ev.forEach(e=>{if(e.tied)return;for(const x of bars)if(e.beat<x-1e-6&&e.beat+e.len>x+1e-6){if(cross++<3)warn.push(`${meas(e.beat)}: ${e.rest?'Pause':e.name} geht über den Taktstrich – Haltebogen «~» verwenden`);break}});
-  const hasBar=p.marks.length>0,mlab=[0,...bars].map((s,k)=>{if(k===0&&pk>0)return {b:s,l:''};let l=pk>0?k:k+1;if(hasBar){const e=ev.find(x=>x.beat>=s-1e-6);if(e&&e.r!=null)l=pk>0?e.r:e.r+1}return {b:s,l:String(l)}});
+  let prevL=0;const hasBar=p.marks.length>0,mlab=[0,...bars].map((s,k)=>{if(k===0&&pk>0)return {b:s,l:''};let l=pk>0?k:k+1;if(hasBar){const e=ev.find(x=>x.beat>=s-1e-6&&x.beat<s+1e-6);if(e&&e.r!=null)l=pk>0?e.r:e.r+1;else l=prevL+1}prevL=l;return {b:s,l:String(l)}});
   const wmax=Math.max(1,...mlab.map(m=>+m.l||0));
   const ppb=clamp(36/minD,76,120);
   return {ev,beats:beat,tt:t,pk,mets,bars,mlab,wmax,n:mets[0].n,d:mets[0].d,ppb,ppb0:ppb,errs:p.errs,warn};
